@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head><title>Generate FlexFit Icons</title></head>
+<body style="padding:40px;font-family:sans-serif;">
+<h2>FlexFit App Icons</h2>
+<p>Right-click each icon and "Save image as..." to save them.</p>
+<div style="display:flex;gap:20px;align-items:flex-end;margin-top:20px;">
+  <div>
+    <p><strong>icon-192.png</strong> (192x192)</p>
+    <canvas id="c192" width="192" height="192" style="border:1px solid #ccc;border-radius:24px;"></canvas>
+  </div>
+  <div>
+    <p><strong>icon-512.png</strong> (512x512)</p>
+    <canvas id="c512" width="512" height="512" style="border:1px solid #ccc;border-radius:64px;"></canvas>
+  </div>
+</div>
+<br>
+<p>Or download directly:</p>
+<a id="dl192" download="icon-192.png" style="margin-right:16px;">Download 192x192</a>
+<a id="dl512" download="icon-512.png">Download 512x512</a>
+
+<script>
+function drawIcon(canvas) {
+  const ctx = canvas.getContext('2d');
+  const s = canvas.width;
+  const r = s * 0.22; // corner radius
+
+  // Background gradient
+  const grad = ctx.createLinearGradient(0, 0, s, s);
+  grad.addColorStop(0, '#0891b2');
+  grad.addColorStop(1, '#0e7490');
+  ctx.fillStyle = grad;
+
+  // Rounded rect
+  ctx.beginPath();
+  ctx.roundRect(0, 0, s, s, r);
+  ctx.fill();
+
+  // Subtle inner glow
+  const inner = ctx.createRadialGradient(s*0.3, s*0.3, 0, s*0.5, s*0.5, s*0.7);
+  inner.addColorStop(0, 'rgba(255,255,255,0.15)');
+  inner.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = inner;
+  ctx.beginPath();
+  ctx.roundRect(0, 0, s, s, r);
+  ctx.fill();
+
+  // "F" letter (Flex)
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `${s*0.52}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
+  ctx.fontWeight = '900';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('F', s*0.38, s*0.48);
+
+  // Orange accent dot
+  ctx.fillStyle = '#f97316';
+  ctx.beginPath();
+  ctx.arc(s*0.68, s*0.35, s*0.08, 0, Math.PI*2);
+  ctx.fill();
+
+  // Small stretch figure (simplified)
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = s * 0.025;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Person stretching (right side)
+  const cx = s*0.72, cy = s*0.65;
+  // Head
+  ctx.beginPath();
+  ctx.arc(cx, cy - s*0.08, s*0.03, 0, Math.PI*2);
+  ctx.stroke();
+  // Body
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - s*0.05);
+  ctx.lineTo(cx, cy + s*0.06);
+  ctx.stroke();
+  // Arms reaching up
+  ctx.beginPath();
+  ctx.moveTo(cx - s*0.06, cy + s*0.01);
+  ctx.lineTo(cx, cy - s*0.04);
+  ctx.lineTo(cx + s*0.06, cy - s*0.08);
+  ctx.stroke();
+  // Legs in lunge
+  ctx.beginPath();
+  ctx.moveTo(cx - s*0.05, cy + s*0.12);
+  ctx.lineTo(cx, cy + s*0.06);
+  ctx.lineTo(cx + s*0.04, cy + s*0.12);
+  ctx.stroke();
+}
+
+const c192 = document.getElementById('c192');
+const c512 = document.getElementById('c512');
+drawIcon(c192);
+drawIcon(c512);
+
+document.getElementById('dl192').href = c192.toDataURL('image/png');
+document.getElementById('dl512').href = c512.toDataURL('image/png');
+</script>
+</body>
+</html>

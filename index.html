@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FlexFit">
+<meta name="theme-color" content="#0891b2">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" id="appIcon">
+<title>FlexFit — Youth Flexibility Training</title>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --primary: #0891b2;
+  --primary-dark: #0e7490;
+  --primary-light: #cffafe;
+  --accent: #f97316;
+  --accent-light: #fff7ed;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #1e293b;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --success: #22c55e;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --tab-height: 64px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: calc(var(--tab-height) + var(--safe-bottom));
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+a { color: var(--primary); text-decoration: none; }
+button {
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  -webkit-appearance: none;
+}
+input { -webkit-appearance: none; appearance: none; }
+
+/* ===== BOTTOM TAB BAR (iOS STYLE) ===== */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--tab-height) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(255,255,255,0.92);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  z-index: 200;
+}
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0 4px;
+  flex: 1;
+  background: none;
+  color: var(--text-light);
+  font-size: 10px;
+  font-weight: 500;
+  transition: color 0.15s;
+  min-width: 0;
+}
+.tab-item.active { color: var(--primary); }
+.tab-item svg { width: 26px; height: 26px; }
+.tab-item .tab-label { white-space: nowrap; }
+
+/* ===== TOP HEADER (replaces navbar on mobile) ===== */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255,255,255,0.92);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  padding-top: var(--safe-top);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  height: 50px;
+}
+.header-brand {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.5px;
+}
+.header-brand span { color: var(--accent); }
+
+/* ===== LAYOUT ===== */
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.page-title {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  letter-spacing: -0.5px;
+}
+.page-subtitle {
+  color: var(--text-light);
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:active { background: var(--primary-dark); }
+.btn-accent { background: var(--accent); color: white; }
+.btn-accent:active { background: #ea580c; }
+.btn-outline {
+  background: transparent;
+  border: 2px solid var(--border);
+  color: var(--text);
+}
+.btn-outline:active { border-color: var(--primary); color: var(--primary); }
+.btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 8px; }
+.btn-lg { padding: 16px 32px; font-size: 17px; }
+.btn-block { width: 100%; }
+
+/* ===== BADGES ===== */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-baseball { background: #dbeafe; color: #1d4ed8; }
+.badge-tennis { background: #dcfce7; color: #16a34a; }
+.badge-both { background: #f3e8ff; color: #7c3aed; }
+.badge-shoulder { background: #fef3c7; color: #b45309; }
+.badge-hip { background: #fce7f3; color: #be185d; }
+.badge-legs { background: #d1fae5; color: #047857; }
+.badge-back { background: #e0e7ff; color: #4338ca; }
+.badge-wrist { background: #ffe4e6; color: #be123c; }
+.badge-full-body { background: #f5f5f4; color: #44403c; }
+.badge-beginner { background: #dcfce7; color: #16a34a; }
+.badge-intermediate { background: #fef9c3; color: #a16207; }
+
+/* ===== FILTERS (horizontal scroll on mobile) ===== */
+.filter-section { margin-bottom: 12px; }
+.filter-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.filter-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-chip {
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.filter-chip.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* ===== HOME PAGE ===== */
+.hero {
+  text-align: center;
+  padding: 24px 0 16px;
+}
+.hero-title {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+.hero-title .accent { color: var(--accent); }
+.hero-title .primary { color: var(--primary); }
+.hero-subtitle {
+  font-size: 15px;
+  color: var(--text-light);
+  margin-bottom: 24px;
+}
+.sport-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.sport-card {
+  padding: 20px 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+.sport-card:active { transform: scale(0.97); border-color: var(--primary); }
+.sport-card .icon { font-size: 36px; margin-bottom: 8px; }
+.sport-card .label { font-size: 15px; font-weight: 700; }
+.sport-card .desc { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+.sport-card.wide { grid-column: 1 / -1; }
+.quick-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.stat-item {
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 4px;
+}
+.stat-number { font-size: 24px; font-weight: 800; color: var(--primary); }
+.stat-label { font-size: 10px; color: var(--text-light); }
+
+/* ===== STRETCH CARD ===== */
+.stretch-card { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.stretch-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.stretch-card-name { font-size: 16px; font-weight: 700; }
+.stretch-card-badges { display: flex; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
+.stretch-card-desc { font-size: 14px; color: var(--text-light); }
+.stretch-card-cues { list-style: none; padding: 0; }
+.stretch-card-cues li {
+  font-size: 13px;
+  padding: 3px 0;
+  padding-left: 20px;
+  position: relative;
+  color: var(--text-light);
+}
+.stretch-card-cues li::before {
+  content: "\2713";
+  position: absolute;
+  left: 0;
+  color: var(--success);
+  font-weight: bold;
+}
+.stretch-card-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-light);
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.stretch-card-meta strong { color: var(--text); }
+.stretch-card-footer { display: flex; gap: 8px; align-items: center; }
+
+/* ===== TIMER ===== */
+.timer-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+}
+.timer-circle {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 6px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--primary);
+  position: relative;
+  transition: border-color 0.3s;
+}
+.timer-circle.running { border-color: var(--primary); animation: pulse 2s ease-in-out infinite; }
+.timer-circle.done { border-color: var(--success); color: var(--success); }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(8,145,178,0.2); }
+  50% { box-shadow: 0 0 0 12px rgba(8,145,178,0); }
+}
+.timer-side-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: -8px;
+}
+.timer-controls { display: flex; gap: 8px; }
+
+/* ===== ROUTINE LIST ===== */
+.routine-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.routine-card:active { transform: scale(0.98); }
+.routine-card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+.routine-card-name { font-size: 16px; font-weight: 700; }
+.routine-card-duration {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  background: var(--accent-light);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.routine-card-desc { font-size: 13px; color: var(--text-light); }
+.routine-card-stretches { font-size: 12px; color: var(--text-light); }
+.routine-card-footer { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* ===== ROUTINE PLAYER ===== */
+.player-container { max-width: 640px; margin: 0 auto; }
+.player-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.player-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+.player-step-info {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 4px;
+}
+.player-stretch-name {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.player-stretch-desc {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-light);
+  margin-bottom: 16px;
+}
+.player-cues { margin: 0 auto 16px; }
+.player-nav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.player-nav .btn { flex: 1; max-width: 160px; }
+.player-complete {
+  text-align: center;
+  padding: 40px 16px;
+}
+.player-complete-icon { font-size: 56px; margin-bottom: 12px; }
+.player-complete-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+.player-complete-subtitle { color: var(--text-light); margin-bottom: 24px; font-size: 15px; }
+
+/* ===== PROGRESS PAGE ===== */
+.progress-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.progress-stat-card {
+  padding: 16px;
+  text-align: center;
+}
+.progress-stat-value { font-size: 32px; font-weight: 800; color: var(--primary); }
+.progress-stat-label { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin-top: 10px;
+}
+.calendar-header {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-light);
+  padding: 4px;
+}
+.calendar-day {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--text-light);
+  background: var(--bg);
+}
+.calendar-day.today { border: 2px solid var(--primary); font-weight: 700; color: var(--text); }
+.calendar-day.has-session { background: var(--primary); color: white; font-weight: 600; }
+.calendar-day.empty { background: transparent; }
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.calendar-nav-title { font-weight: 700; font-size: 16px; }
+.history-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.history-item-name { font-weight: 600; font-size: 14px; }
+.history-item-date { color: var(--text-light); font-size: 12px; }
+
+/* ===== CUSTOM BUILDER ===== */
+.builder-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-light);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.builder-pool { max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.builder-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 6px;
+  background: var(--surface);
+  font-size: 14px;
+}
+.builder-item-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.builder-item-name { font-weight: 600; font-size: 14px; }
+.builder-item-meta { font-size: 11px; color: var(--text-light); }
+.builder-routine-list { min-height: 60px; }
+.builder-routine-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--primary-light);
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.builder-routine-item-name { font-weight: 600; }
+.builder-duration-input {
+  width: 52px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+.builder-routine-name-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.builder-routine-name-input:focus { outline: none; border-color: var(--primary); }
+.builder-empty {
+  text-align: center;
+  padding: 24px;
+  color: var(--text-light);
+  font-size: 14px;
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+}
+.builder-total {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* ===== INSTALL BANNER ===== */
+.install-banner {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.install-banner-icon { font-size: 28px; flex-shrink: 0; }
+.install-banner-text { flex: 1; }
+.install-banner-title { font-weight: 700; font-size: 14px; }
+.install-banner-desc { font-size: 12px; opacity: 0.85; }
+.install-banner .btn-close {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* ===== DELETE BUTTON ===== */
+.btn-delete {
+  background: none;
+  color: #ef4444;
+  padding: 4px 8px;
+  font-size: 16px;
+  border-radius: 6px;
+}
+.btn-delete:active { background: #fef2f2; }
+
+/* ===== RESPONSIVE ===== */
+@media (min-width: 768px) {
+  .container { padding: 24px; }
+  .sport-cards { grid-template-columns: repeat(3, 1fr); }
+  .sport-card.wide { grid-column: auto; }
+  .hero-title { font-size: 38px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== TOP HEADER ===== -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-brand">Flex<span>Fit</span></div>
+  </div>
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div id="app" class="container"></div>
+
+<!-- ===== BOTTOM TAB BAR ===== -->
+<nav class="tab-bar" id="tabBar">
+  <button class="tab-item active" data-page="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="tab-label">Home</span>
+  </button>
+  <button class="tab-item" data-page="library">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    <span class="tab-label">Stretches</span>
+  </button>
+  <button class="tab-item" data-page="routines">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    <span class="tab-label">Routines</span>
+  </button>
+  <button class="tab-item" data-page="builder">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <span class="tab-label">Builder</span>
+  </button>
+  <button class="tab-item" data-page="progress">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span class="tab-label">Progress</span>
+  </button>
+</nav>
+
+<script>
+// ===================================================================
+// DATA: STRETCHES
+// ===================================================================
+const STRETCHES = [
+  { id:"sleeper-stretch", name:"Sleeper Stretch", sport:["baseball"], bodyArea:"shoulder", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Lie on your throwing-arm side with elbow bent at 90 degrees. Use your other hand to gently press your wrist toward the floor.",
+    cues:["Keep elbow at 90 degrees","Press gently - no sharp pain","Breathe deeply and relax into it"],
+    targetMuscles:["Infraspinatus","Posterior shoulder capsule"] },
+  { id:"cross-body-shoulder", name:"Cross-Body Shoulder Stretch", sport:["baseball","tennis"], bodyArea:"shoulder", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Pull your arm across your chest with the opposite hand. Feel the stretch in the back of your shoulder.",
+    cues:["Keep shoulder down, don't shrug","Pull at the elbow, not the wrist","Hold steady - don't bounce"],
+    targetMuscles:["Posterior deltoid","Infraspinatus"] },
+  { id:"doorway-ir-stretch", name:"Doorway IR Stretch", sport:["baseball"], bodyArea:"shoulder", difficulty:"intermediate", duration:30, bilateral:true,
+    description:"Place your forearm behind your back on a doorframe. Lean forward gently to deepen the internal rotation stretch.",
+    cues:["Stand tall - don't round your back","Lean forward slowly","Stop if you feel pinching"],
+    targetMuscles:["Subscapularis","Anterior shoulder"] },
+  { id:"standing-er-stretch", name:"Standing ER Stretch", sport:["baseball","tennis"], bodyArea:"shoulder", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Hold a doorframe with your elbow at 90 degrees. Rotate your body away to stretch into external rotation.",
+    cues:["Keep elbow at shoulder height","Turn your body, not your arm","Feel it in the front of your shoulder"],
+    targetMuscles:["Pectoralis major","Anterior deltoid"] },
+  { id:"pitchers-trunk-rotation", name:"Trunk Rotation Stretch", sport:["baseball","tennis"], bodyArea:"back", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Sit cross-legged, place one hand behind you and rotate your upper body. Use the other hand on your knee for leverage.",
+    cues:["Sit up tall first, then rotate","Look over your back shoulder","Keep both hips on the ground"],
+    targetMuscles:["Obliques","Thoracic spine extensors"] },
+  { id:"hip-flexor-lunge", name:"Half-Kneeling Hip Flexor Stretch", sport:["baseball","tennis"], bodyArea:"hip", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Kneel on one knee in a lunge position. Push your hips forward while keeping your back straight.",
+    cues:["Squeeze your back glute","Keep chest tall","Don't arch your lower back"],
+    targetMuscles:["Hip flexors","Psoas"] },
+  { id:"lat-stretch", name:"Lat Stretch (Side Reach)", sport:["baseball","tennis"], bodyArea:"back", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Reach one arm overhead and lean to the opposite side. Feel the stretch along your side from armpit to hip.",
+    cues:["Keep both feet planted","Reach long, not just leaning","Breathe into the stretch side"],
+    targetMuscles:["Latissimus dorsi","Obliques"] },
+  { id:"pec-stretch", name:"Pec Stretch (Doorway)", sport:["baseball","tennis"], bodyArea:"shoulder", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Stand in a doorway with arms on the frame at 90 degrees. Step forward until you feel a chest stretch.",
+    cues:["Elbows at shoulder height","Small step forward","Squeeze shoulder blades together"],
+    targetMuscles:["Pectoralis major","Pectoralis minor"] },
+  { id:"wrist-flexor-stretch", name:"Wrist Flexor Stretch", sport:["tennis"], bodyArea:"wrist", difficulty:"beginner", duration:25, bilateral:true,
+    description:"Extend your arm forward, palm up. Use the other hand to gently press fingers down and back.",
+    cues:["Keep arm straight","Pull gently - wrist tendons are delicate","Hold steady"],
+    targetMuscles:["Wrist flexors","Forearm flexors"] },
+  { id:"wrist-extensor-stretch", name:"Wrist Extensor Stretch", sport:["tennis"], bodyArea:"wrist", difficulty:"beginner", duration:25, bilateral:true,
+    description:"Extend your arm forward, palm down. Use the other hand to gently press the back of your hand down.",
+    cues:["Arm fully extended","Gentle pressure only","Great for preventing tennis elbow"],
+    targetMuscles:["Wrist extensors","Forearm extensors"] },
+  { id:"forearm-pronation", name:"Forearm Rotation Stretch", sport:["tennis"], bodyArea:"wrist", difficulty:"beginner", duration:20, bilateral:true,
+    description:"Extend your arm out. Slowly rotate your forearm fully palm-up, then fully palm-down, with gentle overpressure at each end.",
+    cues:["Keep elbow still","Rotate slowly through full range","Pause at each end"],
+    targetMuscles:["Pronator teres","Supinator"] },
+  { id:"lateral-trunk-stretch", name:"Lateral Trunk Stretch", sport:["tennis"], bodyArea:"back", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Stand with feet wider than shoulder-width. Slide one hand down your thigh while reaching overhead with the other arm.",
+    cues:["Don't lean forward, lean sideways","Reach as far as comfortable","Feel the side of your torso open up"],
+    targetMuscles:["Obliques","Quadratus lumborum"] },
+  { id:"calf-stretch-wall", name:"Calf Stretch (Wall)", sport:["tennis"], bodyArea:"legs", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Face a wall with one foot forward, one back. Keep back heel on the ground and lean into the wall.",
+    cues:["Back leg straight","Heel stays flat on floor","Lean until you feel the calf stretch"],
+    targetMuscles:["Gastrocnemius","Soleus"] },
+  { id:"ankle-circles", name:"Ankle Circles", sport:["tennis"], bodyArea:"legs", difficulty:"beginner", duration:20, bilateral:true,
+    description:"Lift one foot off the ground and draw large, slow circles with your toes. Do both directions.",
+    cues:["Make the circles as big as possible","10 circles each direction","Keep your leg still - only ankle moves"],
+    targetMuscles:["Tibialis anterior","Peroneals"] },
+  { id:"tennis-shoulder-opener", name:"Overhead Shoulder Opener", sport:["tennis"], bodyArea:"shoulder", difficulty:"intermediate", duration:30, bilateral:false,
+    description:"Hold a towel or stick overhead with both hands wider than shoulder width. Slowly pull it behind your head.",
+    cues:["Start with a wide grip","Go only as far as comfortable","Keep arms straight"],
+    targetMuscles:["Shoulder capsule","Latissimus dorsi","Pectorals"] },
+  { id:"standing-hamstring", name:"Standing Hamstring Stretch", sport:["baseball","tennis"], bodyArea:"legs", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Place one heel on a low surface. Keep your leg straight and hinge forward at the hips until you feel a stretch behind your thigh.",
+    cues:["Hinge at hips, don't round your back","Keep the leg straight","Flex your toes toward you"],
+    targetMuscles:["Hamstrings","Calves"] },
+  { id:"standing-quad", name:"Standing Quad Stretch", sport:["baseball","tennis"], bodyArea:"legs", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Stand on one leg, grab the other foot behind you and pull your heel toward your glute. Hold something for balance.",
+    cues:["Knees together","Stand tall - don't lean forward","Use a wall or chair for balance"],
+    targetMuscles:["Quadriceps","Hip flexors"] },
+  { id:"butterfly-stretch", name:"Butterfly Stretch", sport:["baseball","tennis"], bodyArea:"hip", difficulty:"beginner", duration:30, bilateral:false,
+    description:"Sit with soles of feet together, knees out to the sides. Gently press your knees toward the ground.",
+    cues:["Sit up tall","Press with your elbows on your knees","Don't force it - let gravity help"],
+    targetMuscles:["Adductors","Groin"] },
+  { id:"figure-four", name:"Figure-4 Glute Stretch", sport:["baseball","tennis"], bodyArea:"hip", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Lie on your back. Cross one ankle over the opposite knee and pull the bottom leg toward your chest.",
+    cues:["Keep your head on the ground","Pull gently until you feel it in your glute","Relax your shoulders"],
+    targetMuscles:["Piriformis","Gluteus medius"] },
+  { id:"cat-cow", name:"Cat-Cow Stretch", sport:["baseball","tennis"], bodyArea:"back", difficulty:"beginner", duration:30, bilateral:false,
+    description:"On hands and knees, alternate between arching your back (cow) and rounding your back (cat). Move slowly with your breath.",
+    cues:["Inhale for cow, exhale for cat","Move through the full range","Let your head follow your spine"],
+    targetMuscles:["Erector spinae","Rectus abdominis"] },
+  { id:"thoracic-rotation", name:"Open Book (Thoracic Rotation)", sport:["baseball","tennis"], bodyArea:"back", difficulty:"intermediate", duration:30, bilateral:true,
+    description:"Lie on your side with knees stacked and bent. Open your top arm like a book, rotating your upper back while keeping knees together.",
+    cues:["Knees stay stacked - don't let them separate","Follow your hand with your eyes","Try to get your shoulder blade to touch the ground"],
+    targetMuscles:["Thoracic spine rotators","Pectorals"] },
+  { id:"childs-pose", name:"Child's Pose", sport:["baseball","tennis"], bodyArea:"back", difficulty:"beginner", duration:30, bilateral:false,
+    description:"Kneel and sit back on your heels. Reach your arms forward on the ground and lower your chest toward the floor.",
+    cues:["Spread your knees slightly for more room","Walk fingers forward to deepen","Breathe into your lower back"],
+    targetMuscles:["Latissimus dorsi","Lower back","Shoulders"] },
+  { id:"neck-stretch", name:"Neck Side Stretch", sport:["baseball","tennis"], bodyArea:"shoulder", difficulty:"beginner", duration:20, bilateral:true,
+    description:"Gently tilt your head to one side, bringing your ear toward your shoulder. Use your hand for light pressure.",
+    cues:["Keep shoulders level","Very gentle pressure only","Great for releasing tension"],
+    targetMuscles:["Upper trapezius","Levator scapulae"] },
+  { id:"standing-groin", name:"Wide Stance Groin Stretch", sport:["baseball","tennis"], bodyArea:"hip", difficulty:"beginner", duration:30, bilateral:true,
+    description:"Stand with feet wide apart. Shift your weight to one side, bending that knee while keeping the other leg straight.",
+    cues:["Keep both feet flat on the ground","Bent knee tracks over your toes","Sit into it slowly"],
+    targetMuscles:["Adductors","Groin"] },
+  { id:"90-90-hip", name:"90/90 Hip Stretch", sport:["baseball","tennis"], bodyArea:"hip", difficulty:"intermediate", duration:30, bilateral:true,
+    description:"Sit with both legs bent at 90 degrees - front leg and back leg. Lean your chest over the front shin.",
+    cues:["Both knees at 90 degrees","Lean forward from your hips","This one's intense - go easy"],
+    targetMuscles:["Hip rotators","Piriformis","Glute medius"] },
+  { id:"worlds-greatest", name:"World's Greatest Stretch", sport:["baseball","tennis"], bodyArea:"full-body", difficulty:"intermediate", duration:30, bilateral:true,
+    description:"Lunge forward, place both hands on the ground, then rotate one arm up to the sky. Combines hip, trunk, and shoulder mobility.",
+    cues:["Deep lunge - back knee can touch ground","Rotate and reach high","Look at your top hand"],
+    targetMuscles:["Hip flexors","Thoracic spine","Hamstrings","Shoulders"] },
+  { id:"scorpion-stretch", name:"Scorpion Stretch", sport:["baseball","tennis"], bodyArea:"back", difficulty:"intermediate", duration:25, bilateral:true,
+    description:"Lie face down with arms out to the sides. Lift one foot and reach it across toward the opposite hand.",
+    cues:["Keep both shoulders on the ground","Move slowly and controlled","Go only as far as comfortable"],
+    targetMuscles:["Hip flexors","Obliques","Thoracic spine"] },
+  { id:"knee-to-chest", name:"Knee to Chest Stretch", sport:["baseball","tennis"], bodyArea:"hip", difficulty:"beginner", duration:25, bilateral:true,
+    description:"Lie on your back and pull one knee toward your chest. Keep the other leg flat on the ground.",
+    cues:["Relax your head on the ground","Pull behind the knee, not on the shin","Breathe deeply"],
+    targetMuscles:["Lower back","Glutes","Hip flexors"] },
+  { id:"shoulder-circles", name:"Arm Circles (Dynamic)", sport:["baseball","tennis"], bodyArea:"shoulder", difficulty:"beginner", duration:20, bilateral:false,
+    description:"Stand with arms out to the sides. Make small circles, gradually increasing to large circles. Reverse direction.",
+    cues:["Start small, go bigger","10 forward, 10 backward","Keep your core tight"],
+    targetMuscles:["Deltoids","Rotator cuff"] },
+  { id:"leg-swings", name:"Leg Swings (Front-Back)", sport:["baseball","tennis"], bodyArea:"legs", difficulty:"beginner", duration:20, bilateral:true,
+    description:"Hold a wall for balance. Swing one leg forward and back in a controlled motion, gradually increasing range.",
+    cues:["Keep your core engaged","Swing smoothly - no jerking","10-15 swings per leg"],
+    targetMuscles:["Hip flexors","Hamstrings","Glutes"] },
+  { id:"lateral-leg-swings", name:"Leg Swings (Side-to-Side)", sport:["baseball","tennis"], bodyArea:"hip", difficulty:"beginner", duration:20, bilateral:true,
+    description:"Face a wall for balance. Swing one leg side to side across your body in a controlled motion.",
+    cues:["Keep your upper body still","Swing through full range","Great for hip mobility"],
+    targetMuscles:["Adductors","Abductors","Hip flexors"] },
+];
+
+// ===================================================================
+// DATA: PRE-BUILT ROUTINES
+// ===================================================================
+const ROUTINES = [
+  { id:"baseball-warmup", name:"Baseball Pre-Game Warm-Up", sport:"baseball", duration:10,
+    description:"Dynamic warm-up to prepare your arm, hips, and trunk for throwing and hitting.",
+    stretches:[
+      {id:"shoulder-circles",duration:20},{id:"leg-swings",duration:20},{id:"lateral-leg-swings",duration:20},
+      {id:"hip-flexor-lunge",duration:30},{id:"standing-er-stretch",duration:30},{id:"pitchers-trunk-rotation",duration:30},
+      {id:"worlds-greatest",duration:30},{id:"pec-stretch",duration:30},{id:"standing-hamstring",duration:30},
+      {id:"standing-quad",duration:30}
+    ]},
+  { id:"baseball-cooldown", name:"Baseball Post-Game Cool-Down", sport:"baseball", duration:8,
+    description:"Static stretches to help your arm and body recover after a game or practice.",
+    stretches:[
+      {id:"sleeper-stretch",duration:30},{id:"cross-body-shoulder",duration:30},{id:"pec-stretch",duration:30},
+      {id:"lat-stretch",duration:30},{id:"standing-hamstring",duration:30},{id:"figure-four",duration:30},
+      {id:"childs-pose",duration:30},{id:"neck-stretch",duration:20}
+    ]},
+  { id:"baseball-armcare", name:"Baseball Arm Care", sport:"baseball", duration:12,
+    description:"Shoulder IR/ER stretches to keep your throwing arm healthy and increase range of motion.",
+    stretches:[
+      {id:"shoulder-circles",duration:20},{id:"sleeper-stretch",duration:45},{id:"cross-body-shoulder",duration:30},
+      {id:"doorway-ir-stretch",duration:30},{id:"standing-er-stretch",duration:30},{id:"pec-stretch",duration:30},
+      {id:"thoracic-rotation",duration:30},{id:"lat-stretch",duration:30},{id:"neck-stretch",duration:20},
+      {id:"childs-pose",duration:30}
+    ]},
+  { id:"tennis-warmup", name:"Tennis Pre-Match Warm-Up", sport:"tennis", duration:10,
+    description:"Dynamic warm-up targeting wrists, shoulders, hips, and ankles for match readiness.",
+    stretches:[
+      {id:"shoulder-circles",duration:20},{id:"wrist-flexor-stretch",duration:25},{id:"wrist-extensor-stretch",duration:25},
+      {id:"forearm-pronation",duration:20},{id:"leg-swings",duration:20},{id:"lateral-leg-swings",duration:20},
+      {id:"hip-flexor-lunge",duration:30},{id:"lateral-trunk-stretch",duration:30},{id:"ankle-circles",duration:20},
+      {id:"calf-stretch-wall",duration:30}
+    ]},
+  { id:"tennis-cooldown", name:"Tennis Post-Match Cool-Down", sport:"tennis", duration:8,
+    description:"Wind down after a match with stretches for your wrists, shoulders, back, and legs.",
+    stretches:[
+      {id:"wrist-flexor-stretch",duration:25},{id:"wrist-extensor-stretch",duration:25},{id:"cross-body-shoulder",duration:30},
+      {id:"lateral-trunk-stretch",duration:30},{id:"standing-hamstring",duration:30},{id:"standing-quad",duration:30},
+      {id:"calf-stretch-wall",duration:30},{id:"childs-pose",duration:30}
+    ]},
+  { id:"tennis-wristcare", name:"Tennis Wrist & Forearm Care", sport:"tennis", duration:8,
+    description:"Focused stretches to protect your wrists and forearms from overuse injuries like tennis elbow.",
+    stretches:[
+      {id:"wrist-flexor-stretch",duration:30},{id:"wrist-extensor-stretch",duration:30},{id:"forearm-pronation",duration:25},
+      {id:"neck-stretch",duration:20},{id:"cross-body-shoulder",duration:30},{id:"standing-er-stretch",duration:30},
+      {id:"tennis-shoulder-opener",duration:30},{id:"childs-pose",duration:30}
+    ]},
+  { id:"full-body-flex", name:"Full Body Flexibility", sport:"both", duration:15,
+    description:"Complete head-to-toe flexibility routine for any athlete. Great for rest days or general mobility.",
+    stretches:[
+      {id:"neck-stretch",duration:20},{id:"shoulder-circles",duration:20},{id:"cross-body-shoulder",duration:30},
+      {id:"pec-stretch",duration:30},{id:"lat-stretch",duration:30},{id:"thoracic-rotation",duration:30},
+      {id:"cat-cow",duration:30},{id:"worlds-greatest",duration:30},{id:"hip-flexor-lunge",duration:30},
+      {id:"butterfly-stretch",duration:30},{id:"90-90-hip",duration:30},{id:"figure-four",duration:30},
+      {id:"standing-hamstring",duration:30},{id:"standing-quad",duration:30},{id:"calf-stretch-wall",duration:30}
+    ]},
+];
+
+// ===================================================================
+// UTILITY: LOCAL STORAGE
+// ===================================================================
+const Storage = {
+  _get(key, fallback) {
+    try { const v = localStorage.getItem('flexfit_'+key); return v ? JSON.parse(v) : fallback; }
+    catch { return fallback; }
+  },
+  _set(key, val) { localStorage.setItem('flexfit_'+key, JSON.stringify(val)); },
+  getSessions() { return this._get('sessions', []); },
+  addSession(session) {
+    const sessions = this.getSessions();
+    sessions.push({ ...session, date: new Date().toISOString() });
+    this._set('sessions', sessions);
+  },
+  getCustomRoutines() { return this._get('custom_routines', []); },
+  saveCustomRoutine(routine) {
+    const routines = this.getCustomRoutines();
+    routines.push({ ...routine, id: 'custom-'+Date.now() });
+    this._set('custom_routines', routines);
+  },
+  deleteCustomRoutine(id) {
+    this._set('custom_routines', this.getCustomRoutines().filter(r => r.id !== id));
+  },
+  getInstallDismissed() { return this._get('install_dismissed', false); },
+  setInstallDismissed() { this._set('install_dismissed', true); }
+};
+
+// ===================================================================
+// UTILITY: AUDIO (works on iOS with user gesture)
+// ===================================================================
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playBeep(freq = 880, duration = 200) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.value = 0.3;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration/1000);
+    osc.stop(ctx.currentTime + duration/1000);
+  } catch(e) {}
+}
+function playDoneBeep() {
+  playBeep(660, 150); setTimeout(()=>playBeep(880, 150), 180); setTimeout(()=>playBeep(1100, 300), 360);
+}
+
+// ===================================================================
+// UTILITY: HELPERS
+// ===================================================================
+function getStretchById(id) { return STRETCHES.find(s => s.id === id); }
+function formatDuration(sec) {
+  if (sec < 60) return sec + 's';
+  const m = Math.floor(sec/60), s = sec%60;
+  return s ? `${m}m ${s}s` : `${m} min`;
+}
+function calcRoutineDuration(stretches) {
+  return stretches.reduce((sum, s) => {
+    const stretch = getStretchById(s.id);
+    const dur = s.duration || (stretch ? stretch.duration : 30);
+    return sum + dur * (stretch && stretch.bilateral ? 2 : 1);
+  }, 0);
+}
+function sportBadge(sport) {
+  if (Array.isArray(sport)) {
+    if (sport.length > 1) return '<span class="badge badge-both">Both</span>';
+    sport = sport[0];
+  }
+  if (sport === 'baseball') return '<span class="badge badge-baseball">Baseball</span>';
+  if (sport === 'tennis') return '<span class="badge badge-tennis">Tennis</span>';
+  return '<span class="badge badge-both">Both</span>';
+}
+function bodyAreaBadge(area) {
+  return `<span class="badge badge-${area}">${area.charAt(0).toUpperCase()+area.slice(1).replace('-',' ')}</span>`;
+}
+function difficultyBadge(d) {
+  return `<span class="badge badge-${d}">${d.charAt(0).toUpperCase()+d.slice(1)}</span>`;
+}
+function formatTimerDisplay(sec) {
+  const m = Math.floor(sec/60), s = sec%60;
+  return m > 0 ? `${m}:${String(s).padStart(2,'0')}` : s;
+}
+
+// ===================================================================
+// ROUTER / APP
+// ===================================================================
+let currentPage = 'home';
+let timerState = {};
+let playerState = {};
+
+function navigate(page, data) {
+  currentPage = page;
+  document.querySelectorAll('.tab-item').forEach(t => {
+    t.classList.toggle('active', t.dataset.page === page || (page === 'routine-detail' && t.dataset.page === 'routines'));
+  });
+  if (timerState.interval) { clearInterval(timerState.interval); timerState = {}; }
+  if (playerState.interval) { clearInterval(playerState.interval); }
+
+  // Initialize audio context on first user tap (iOS requirement)
+  getAudioCtx();
+
+  const app = document.getElementById('app');
+  switch(page) {
+    case 'home': renderHome(app); break;
+    case 'library': renderLibrary(app, data); break;
+    case 'routines': renderRoutines(app); break;
+    case 'routine-detail': renderRoutineDetail(app, data); break;
+    case 'builder': renderBuilder(app); break;
+    case 'progress': renderProgress(app); break;
+    default: renderHome(app);
+  }
+  window.scrollTo(0,0);
+}
+
+// Tab bar click handlers
+document.querySelectorAll('.tab-item').forEach(tab => {
+  tab.addEventListener('click', () => navigate(tab.dataset.page));
+});
+
+// ===================================================================
+// PAGE: HOME
+// ===================================================================
+function renderHome(app) {
+  const sessions = Storage.getSessions();
+  const streak = calcStreak(sessions);
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true;
+  const showInstall = isIOS && !isStandalone && !Storage.getInstallDismissed();
+
+  app.innerHTML = `
+    ${showInstall ? `
+      <div class="install-banner" id="installBanner">
+        <div class="install-banner-icon">\uD83D\uDCF2</div>
+        <div class="install-banner-text">
+          <div class="install-banner-title">Install FlexFit</div>
+          <div class="install-banner-desc">Tap the share button, then "Add to Home Screen" for the full app experience</div>
+        </div>
+        <button class="btn-close" onclick="dismissInstall()">\u2715</button>
+      </div>
+    ` : ''}
+    <div class="hero">
+      <div class="hero-title">Stay <span class="accent">Flexible</span>, Play <span class="primary">Better</span></div>
+      <div class="hero-subtitle">Guided flexibility training for youth baseball and tennis players.</div>
+    </div>
+    <div class="sport-cards">
+      <div class="sport-card" onclick="navigate('library',{sport:'baseball'})">
+        <div class="icon">\u26BE</div>
+        <div class="label">Baseball</div>
+        <div class="desc">Arm care, shoulder & hip</div>
+      </div>
+      <div class="sport-card" onclick="navigate('library',{sport:'tennis'})">
+        <div class="icon">\uD83C\uDFBE</div>
+        <div class="label">Tennis</div>
+        <div class="desc">Wrist, forearm & ankle</div>
+      </div>
+      <div class="sport-card wide" onclick="navigate('routines')">
+        <div class="icon">\u25B6\uFE0F</div>
+        <div class="label">Start a Routine</div>
+        <div class="desc">${ROUTINES.length + Storage.getCustomRoutines().length} guided routines ready to go</div>
+      </div>
+    </div>
+    <div class="quick-stats">
+      <div class="stat-item">
+        <div class="stat-number">${sessions.length}</div>
+        <div class="stat-label">Sessions</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">${streak}</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">${STRETCHES.length}</div>
+        <div class="stat-label">Stretches</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">${ROUTINES.length + Storage.getCustomRoutines().length}</div>
+        <div class="stat-label">Routines</div>
+      </div>
+    </div>
+  `;
+}
+
+function dismissInstall() {
+  Storage.setInstallDismissed();
+  const banner = document.getElementById('installBanner');
+  if (banner) banner.style.display = 'none';
+}
+
+// ===================================================================
+// PAGE: LIBRARY
+// ===================================================================
+let libraryFilters = { sport: 'all', bodyArea: 'all', difficulty: 'all' };
+
+function renderLibrary(app, data) {
+  if (data && data.sport) libraryFilters.sport = data.sport;
+  const bodyAreas = [...new Set(STRETCHES.map(s => s.bodyArea))];
+
+  function getFiltered() {
+    return STRETCHES.filter(s => {
+      if (libraryFilters.sport !== 'all' && !s.sport.includes(libraryFilters.sport)) return false;
+      if (libraryFilters.bodyArea !== 'all' && s.bodyArea !== libraryFilters.bodyArea) return false;
+      if (libraryFilters.difficulty !== 'all' && s.difficulty !== libraryFilters.difficulty) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    const filtered = getFiltered();
+    app.innerHTML = `
+      <h1 class="page-title">Stretches</h1>
+      <p class="page-subtitle">${filtered.length} of ${STRETCHES.length} stretches</p>
+      <div class="filter-section">
+        <div class="filter-bar">
+          ${['all','baseball','tennis'].map(s =>
+            `<button class="filter-chip ${libraryFilters.sport===s?'active':''}" data-filter="sport" data-val="${s}">${s==='all'?'All':s==='baseball'?'\u26BE Baseball':'\uD83C\uDFBE Tennis'}</button>`
+          ).join('')}
+        </div>
+      </div>
+      <div class="filter-section">
+        <div class="filter-bar">
+          ${['all',...bodyAreas].map(a =>
+            `<button class="filter-chip ${libraryFilters.bodyArea===a?'active':''}" data-filter="bodyArea" data-val="${a}">${a==='all'?'All Areas':a.charAt(0).toUpperCase()+a.slice(1).replace('-',' ')}</button>`
+          ).join('')}
+        </div>
+      </div>
+      ${filtered.map(s => `
+        <div class="card stretch-card" id="stretch-${s.id}">
+          <div class="stretch-card-header">
+            <div class="stretch-card-name">${s.name}</div>
+            <div class="stretch-card-badges">
+              ${sportBadge(s.sport)}
+            </div>
+          </div>
+          <div class="stretch-card-desc">${s.description}</div>
+          <ul class="stretch-card-cues">${s.cues.map(c=>`<li>${c}</li>`).join('')}</ul>
+          <div class="stretch-card-meta">
+            <span><strong>${s.duration}s</strong> ${s.bilateral?'per side':'hold'}</span>
+            ${bodyAreaBadge(s.bodyArea)}
+            ${difficultyBadge(s.difficulty)}
+          </div>
+          <div class="stretch-card-footer">
+            <button class="btn btn-primary btn-sm" onclick="startStretchTimer('${s.id}')">Start Timer</button>
+          </div>
+        </div>
+      `).join('')}
+      ${filtered.length===0?'<p style="text-align:center;color:var(--text-light);padding:40px;">No stretches match these filters.</p>':''}
+    `;
+    app.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        libraryFilters[chip.dataset.filter] = chip.dataset.val;
+        render();
+      });
+    });
+  }
+  render();
+}
+
+// ===================================================================
+// STANDALONE STRETCH TIMER
+// ===================================================================
+function startStretchTimer(stretchId) {
+  const stretch = getStretchById(stretchId);
+  if (!stretch) return;
+  if (timerState.interval) clearInterval(timerState.interval);
+  timerState = { stretch, timeLeft: stretch.duration, side: stretch.bilateral ? 1 : 0, running: false, done: false };
+  renderStretchTimer();
+}
+
+function renderStretchTimer() {
+  const s = timerState;
+  if (!s.stretch) return;
+  const card = document.getElementById('stretch-'+s.stretch.id);
+  if (!card) return;
+  const footer = card.querySelector('.stretch-card-footer');
+  const sideLabel = s.stretch.bilateral ? (s.side===1?'Left Side':s.side===2?'Right Side':'') : '';
+  const doneClass = s.done ? 'done' : (s.running ? 'running' : '');
+  footer.innerHTML = `
+    <div class="timer-display" style="width:100%">
+      <div class="timer-circle ${doneClass}">${s.done?'\u2713':formatTimerDisplay(s.timeLeft)}</div>
+      ${sideLabel?`<div class="timer-side-label">${sideLabel}</div>`:''}
+      <div class="timer-controls">
+        ${s.done ? `
+          <button class="btn btn-primary btn-sm" onclick="startStretchTimer('${s.stretch.id}')">Restart</button>
+          <button class="btn btn-outline btn-sm" onclick="closeStretchTimer('${s.stretch.id}')">Close</button>
+        ` : `
+          <button class="btn ${s.running?'btn-accent':'btn-primary'}" onclick="toggleStretchTimer()">${s.running?'Pause':'Start'}</button>
+          <button class="btn btn-outline btn-sm" onclick="resetStretchTimer()">Reset</button>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function toggleStretchTimer() {
+  if (timerState.running) {
+    clearInterval(timerState.interval);
+    timerState.running = false;
+  } else {
+    timerState.running = true;
+    timerState.interval = setInterval(() => {
+      timerState.timeLeft--;
+      if (timerState.timeLeft <= 3 && timerState.timeLeft > 0) playBeep(660, 100);
+      if (timerState.timeLeft <= 0) {
+        clearInterval(timerState.interval);
+        timerState.running = false;
+        if (timerState.stretch.bilateral && timerState.side === 1) {
+          playDoneBeep();
+          timerState.side = 2;
+          timerState.timeLeft = timerState.stretch.duration;
+        } else {
+          playDoneBeep();
+          timerState.done = true;
+        }
+      }
+      renderStretchTimer();
+    }, 1000);
+  }
+  renderStretchTimer();
+}
+
+function resetStretchTimer() {
+  if (timerState.interval) clearInterval(timerState.interval);
+  timerState.timeLeft = timerState.stretch.duration;
+  timerState.running = false;
+  timerState.done = false;
+  timerState.side = timerState.stretch.bilateral ? 1 : 0;
+  renderStretchTimer();
+}
+
+function closeStretchTimer(stretchId) {
+  if (timerState.interval) clearInterval(timerState.interval);
+  timerState = {};
+  const card = document.getElementById('stretch-'+stretchId);
+  if (card) {
+    card.querySelector('.stretch-card-footer').innerHTML =
+      `<button class="btn btn-primary btn-sm" onclick="startStretchTimer('${stretchId}')">Start Timer</button>`;
+  }
+}
+
+// ===================================================================
+// PAGE: ROUTINES
+// ===================================================================
+function renderRoutines(app) {
+  const customs = Storage.getCustomRoutines();
+  const allRoutines = [...ROUTINES, ...customs.map(c => ({...c, isCustom:true}))];
+
+  app.innerHTML = `
+    <h1 class="page-title">Routines</h1>
+    <p class="page-subtitle">Tap a routine to start your guided session</p>
+    ${allRoutines.map(r => {
+      const totalSec = calcRoutineDuration(r.stretches);
+      const sportLabel = r.isCustom ? (r.sport || 'both') : r.sport;
+      return `
+        <div class="card routine-card" onclick="navigate('routine-detail','${r.id}')">
+          <div class="routine-card-header">
+            <div class="routine-card-name">${r.name}</div>
+            <div class="routine-card-duration">${formatDuration(totalSec)}</div>
+          </div>
+          <div class="routine-card-desc">${r.description||''}</div>
+          <div class="routine-card-footer">
+            ${sportBadge(sportLabel)}
+            <span style="font-size:12px;color:var(--text-light);">${r.stretches.length} stretches</span>
+            ${r.isCustom?'<span class="badge" style="background:#f0fdf4;color:#16a34a;">Custom</span>':''}
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+// ===================================================================
+// PAGE: ROUTINE PLAYER
+// ===================================================================
+function renderRoutineDetail(app, routineId) {
+  const customs = Storage.getCustomRoutines();
+  const routine = ROUTINES.find(r=>r.id===routineId) || customs.find(r=>r.id===routineId);
+  if (!routine) { navigate('routines'); return; }
+
+  const steps = [];
+  routine.stretches.forEach(rs => {
+    const stretch = getStretchById(rs.id);
+    if (!stretch) return;
+    const dur = rs.duration || stretch.duration;
+    if (stretch.bilateral) {
+      steps.push({ stretch, duration: dur, side: 'Left Side' });
+      steps.push({ stretch, duration: dur, side: 'Right Side' });
+    } else {
+      steps.push({ stretch, duration: dur, side: null });
+    }
+  });
+
+  playerState = { routine, steps, currentStep: 0, timeLeft: steps[0]?.duration||30, running: false, interval: null, complete: false };
+  renderPlayer(app);
+}
+
+function renderPlayer(app) {
+  const ps = playerState;
+  if (ps.complete) {
+    const totalSec = calcRoutineDuration(ps.routine.stretches);
+    app.innerHTML = `
+      <div class="player-complete">
+        <div class="player-complete-icon">\uD83C\uDF1F</div>
+        <div class="player-complete-title">Routine Complete!</div>
+        <div class="player-complete-subtitle">Great job finishing ${ps.routine.name}!<br>Total time: ${formatDuration(totalSec)}</div>
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
+          <button class="btn btn-primary btn-block" onclick="navigate('routines')">Back to Routines</button>
+          <button class="btn btn-outline btn-block" onclick="navigate('progress')">View Progress</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const step = ps.steps[ps.currentStep];
+  if (!step) return;
+  const progress = ((ps.currentStep) / ps.steps.length) * 100;
+  const doneClass = ps.timeLeft <= 0 ? 'done' : (ps.running ? 'running' : '');
+
+  app.innerHTML = `
+    <div class="player-container">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <button class="btn btn-outline btn-sm" onclick="confirmExitRoutine()">\u2190 Exit</button>
+        <span style="font-size:13px;color:var(--text-light);">${ps.routine.name}</span>
+      </div>
+      <div class="player-progress-bar"><div class="player-progress-fill" style="width:${progress}%"></div></div>
+      <div class="player-step-info">Step ${ps.currentStep+1} of ${ps.steps.length}${step.side?' \u2014 '+step.side:''}</div>
+      <div class="player-stretch-name">${step.stretch.name}</div>
+      <div class="player-stretch-desc">${step.stretch.description}</div>
+      <div class="player-cues">
+        <ul class="stretch-card-cues">${step.stretch.cues.map(c=>`<li>${c}</li>`).join('')}</ul>
+      </div>
+      <div class="timer-display">
+        <div class="timer-circle ${doneClass}">${ps.timeLeft<=0?'\u2713':formatTimerDisplay(ps.timeLeft)}</div>
+        ${step.side?`<div class="timer-side-label">${step.side}</div>`:''}
+        <div class="timer-controls">
+          ${ps.timeLeft<=0?'':`
+            <button class="btn ${ps.running?'btn-accent':'btn-primary'}" onclick="togglePlayer()">${ps.running?'Pause':'Start'}</button>
+          `}
+        </div>
+      </div>
+      <div class="player-nav">
+        <button class="btn btn-outline" ${ps.currentStep===0?'disabled style="opacity:0.4"':''} onclick="playerPrev()">Previous</button>
+        <button class="btn btn-accent" onclick="playerNext()">${ps.currentStep===ps.steps.length-1?'Finish':'Next'}</button>
+      </div>
+    </div>
+  `;
+}
+
+function togglePlayer() {
+  const ps = playerState;
+  const app = document.getElementById('app');
+  if (ps.running) {
+    clearInterval(ps.interval);
+    ps.running = false;
+  } else {
+    ps.running = true;
+    ps.interval = setInterval(() => {
+      ps.timeLeft--;
+      if (ps.timeLeft <= 3 && ps.timeLeft > 0) playBeep(660, 100);
+      if (ps.timeLeft <= 0) {
+        clearInterval(ps.interval);
+        ps.running = false;
+        playDoneBeep();
+        setTimeout(() => {
+          if (ps.currentStep < ps.steps.length - 1) playerNext();
+          else renderPlayer(app);
+        }, 1500);
+      }
+      renderPlayer(app);
+    }, 1000);
+  }
+  renderPlayer(app);
+}
+
+function playerNext() {
+  const ps = playerState;
+  const app = document.getElementById('app');
+  if (ps.interval) { clearInterval(ps.interval); ps.running = false; }
+  if (ps.currentStep >= ps.steps.length - 1) {
+    ps.complete = true;
+    Storage.addSession({ routineId: ps.routine.id, routineName: ps.routine.name, sport: ps.routine.sport || 'both' });
+    renderPlayer(app);
+  } else {
+    ps.currentStep++;
+    ps.timeLeft = ps.steps[ps.currentStep].duration;
+    renderPlayer(app);
+  }
+}
+
+function playerPrev() {
+  const ps = playerState;
+  const app = document.getElementById('app');
+  if (ps.interval) { clearInterval(ps.interval); ps.running = false; }
+  if (ps.currentStep > 0) {
+    ps.currentStep--;
+    ps.timeLeft = ps.steps[ps.currentStep].duration;
+    renderPlayer(app);
+  }
+}
+
+function confirmExitRoutine() {
+  if (confirm('Exit this routine? Your progress will not be saved.')) {
+    if (playerState.interval) clearInterval(playerState.interval);
+    playerState = {};
+    navigate('routines');
+  }
+}
+
+// ===================================================================
+// PAGE: BUILDER
+// ===================================================================
+let builderRoutine = { name: '', stretches: [] };
+
+function renderBuilder(app) {
+  const br = builderRoutine;
+  const totalSec = br.stretches.reduce((sum, s) => {
+    const stretch = getStretchById(s.id);
+    return sum + s.duration * (stretch && stretch.bilateral ? 2 : 1);
+  }, 0);
+
+  app.innerHTML = `
+    <h1 class="page-title">Build a Routine</h1>
+    <p class="page-subtitle">Create your own custom stretch routine</p>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="builder-section-title">Your Routine</div>
+      <input class="builder-routine-name-input" type="text" placeholder="Routine name..." value="${br.name}" oninput="builderRoutine.name=this.value" />
+      <div class="builder-routine-list">
+        ${br.stretches.length===0?'<div class="builder-empty">Tap + Add below to build your routine</div>':''}
+        ${br.stretches.map((s, i) => {
+          const stretch = getStretchById(s.id);
+          return `
+            <div class="builder-routine-item">
+              <div>
+                <div class="builder-routine-item-name">${stretch?stretch.name:s.id}</div>
+                <div style="font-size:11px;color:var(--text-light);">${stretch&&stretch.bilateral?'per side':''}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <input class="builder-duration-input" type="number" inputmode="numeric" min="10" max="120" value="${s.duration}"
+                  onchange="builderUpdateDuration(${i}, this.value)" />
+                <span style="font-size:11px;color:var(--text-light);">sec</span>
+                <button class="btn-delete" onclick="builderRemove(${i})">\u2715</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      ${br.stretches.length > 0 ? `
+        <div class="builder-total">
+          <span>${br.stretches.length} stretches</span>
+          <span>${formatDuration(totalSec)}</span>
+        </div>
+        <button class="btn btn-accent btn-block" style="margin-top:12px;" onclick="builderSave()">Save Routine</button>
+      ` : ''}
+    </div>
+
+    <div class="card">
+      <div class="builder-section-title">Available Stretches</div>
+      <div class="builder-pool">
+        ${STRETCHES.map(s => `
+          <div class="builder-item">
+            <div class="builder-item-info">
+              <div class="builder-item-name">${s.name}</div>
+              <div class="builder-item-meta">${s.bodyArea} \u2022 ${s.duration}s${s.bilateral?' /side':''}</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="builderAdd('${s.id}')">+ Add</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function builderAdd(stretchId) {
+  const stretch = getStretchById(stretchId);
+  if (!stretch) return;
+  builderRoutine.stretches.push({ id: stretchId, duration: stretch.duration });
+  renderBuilder(document.getElementById('app'));
+}
+
+function builderRemove(index) {
+  builderRoutine.stretches.splice(index, 1);
+  renderBuilder(document.getElementById('app'));
+}
+
+function builderUpdateDuration(index, val) {
+  builderRoutine.stretches[index].duration = Math.max(5, Math.min(120, parseInt(val)||30));
+}
+
+function builderSave() {
+  const br = builderRoutine;
+  if (!br.name.trim()) { alert('Please enter a routine name.'); return; }
+  if (br.stretches.length === 0) { alert('Please add at least one stretch.'); return; }
+  const sports = new Set();
+  br.stretches.forEach(s => {
+    const stretch = getStretchById(s.id);
+    if (stretch) stretch.sport.forEach(sp => sports.add(sp));
+  });
+  const sport = sports.size > 1 ? 'both' : [...sports][0] || 'both';
+  Storage.saveCustomRoutine({ name: br.name.trim(), description: 'Custom routine', sport, stretches: [...br.stretches] });
+  builderRoutine = { name: '', stretches: [] };
+  alert('Routine saved!');
+  navigate('routines');
+}
+
+// ===================================================================
+// PAGE: PROGRESS
+// ===================================================================
+function calcStreak(sessions) {
+  if (sessions.length === 0) return 0;
+  const days = [...new Set(sessions.map(s => new Date(s.date).toDateString()))].sort((a,b) => new Date(b)-new Date(a));
+  let streak = 0;
+  const today = new Date(); today.setHours(0,0,0,0);
+  for (let i = 0; i < days.length; i++) {
+    const d = new Date(days[i]); d.setHours(0,0,0,0);
+    const expected = new Date(today); expected.setDate(expected.getDate() - i);
+    if (d.getTime() === expected.getTime()) streak++;
+    else break;
+  }
+  return streak;
+}
+
+let calendarMonth = new Date().getMonth();
+let calendarYear = new Date().getFullYear();
+
+function renderProgress(app) {
+  const sessions = Storage.getSessions();
+  const streak = calcStreak(sessions);
+  const baseballCount = sessions.filter(s => s.sport === 'baseball').length;
+  const tennisCount = sessions.filter(s => s.sport === 'tennis').length;
+
+  const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+  const daysInMonth = new Date(calendarYear, calendarMonth+1, 0).getDate();
+  const monthName = new Date(calendarYear, calendarMonth).toLocaleString('default',{month:'long',year:'numeric'});
+  const sessionDates = new Set(sessions.map(s => {
+    const d = new Date(s.date);
+    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  }));
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
+
+  let calendarDays = '';
+  for (let i=0; i<firstDay; i++) calendarDays += '<div class="calendar-day empty"></div>';
+  for (let d=1; d<=daysInMonth; d++) {
+    const key = `${calendarYear}-${calendarMonth}-${d}`;
+    const isToday = key === todayKey;
+    const hasSess = sessionDates.has(key);
+    calendarDays += `<div class="calendar-day${isToday?' today':''}${hasSess?' has-session':''}">${d}</div>`;
+  }
+
+  const recent = [...sessions].reverse().slice(0,10);
+
+  app.innerHTML = `
+    <h1 class="page-title">Progress</h1>
+    <p class="page-subtitle">Your flexibility training journey</p>
+    <div class="progress-stats">
+      <div class="card progress-stat-card">
+        <div class="progress-stat-value">${sessions.length}</div>
+        <div class="progress-stat-label">Total Sessions</div>
+      </div>
+      <div class="card progress-stat-card">
+        <div class="progress-stat-value">${streak}</div>
+        <div class="progress-stat-label">Day Streak</div>
+      </div>
+      <div class="card progress-stat-card">
+        <div class="progress-stat-value">${baseballCount}</div>
+        <div class="progress-stat-label">\u26BE Baseball</div>
+      </div>
+      <div class="card progress-stat-card">
+        <div class="progress-stat-value">${tennisCount}</div>
+        <div class="progress-stat-label">\uD83C\uDFBE Tennis</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="calendar-nav">
+        <button class="btn btn-outline btn-sm" onclick="changeMonth(-1)">\u2190</button>
+        <div class="calendar-nav-title">${monthName}</div>
+        <button class="btn btn-outline btn-sm" onclick="changeMonth(1)">\u2192</button>
+      </div>
+      <div class="calendar-grid">
+        ${['S','M','T','W','T','F','S'].map(d=>`<div class="calendar-header">${d}</div>`).join('')}
+        ${calendarDays}
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px;">Recent Sessions</div>
+      ${recent.length===0?'<p style="color:var(--text-light);text-align:center;padding:16px;font-size:14px;">No sessions yet. Complete a routine to get started!</p>':
+        `<div class="history-list">
+          ${recent.map(s => {
+            const d = new Date(s.date);
+            const dateStr = d.toLocaleDateString('en-US', {month:'short',day:'numeric'});
+            const timeStr = d.toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit'});
+            return `
+              <div class="history-item">
+                <div>
+                  <div class="history-item-name">${s.routineName||'Unknown'}</div>
+                  <div class="history-item-date">${dateStr} at ${timeStr}</div>
+                </div>
+                ${sportBadge(s.sport||'both')}
+              </div>
+            `;
+          }).join('')}
+        </div>`
+      }
+    </div>
+  `;
+}
+
+function changeMonth(delta) {
+  calendarMonth += delta;
+  if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
+  if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
+  renderProgress(document.getElementById('app'));
+}
+
+// ===================================================================
+// INIT
+// ===================================================================
+navigate('home');
+
+// ===================================================================
+// GENERATE APP ICON (canvas-based, no external files needed)
+// ===================================================================
+function generateIcon(size) {
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  const s = size, r = s * 0.22;
+  // Background
+  const grad = ctx.createLinearGradient(0, 0, s, s);
+  grad.addColorStop(0, '#0891b2');
+  grad.addColorStop(1, '#065f73');
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.roundRect(0, 0, s, s, r); ctx.fill();
+  // Glow
+  const glow = ctx.createRadialGradient(s*0.3, s*0.3, 0, s*0.5, s*0.5, s*0.7);
+  glow.addColorStop(0, 'rgba(255,255,255,0.12)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.roundRect(0, 0, s, s, r); ctx.fill();
+  // "FF" text
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `900 ${s*0.38}px -apple-system, BlinkMacSystemFont, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('FF', s*0.48, s*0.46);
+  // Orange accent bar
+  ctx.fillStyle = '#f97316';
+  ctx.beginPath(); ctx.roundRect(s*0.2, s*0.72, s*0.6, s*0.06, s*0.03); ctx.fill();
+  return c.toDataURL('image/png');
+}
+// Set apple-touch-icon dynamically
+try {
+  const iconLink = document.getElementById('appIcon');
+  if (iconLink) iconLink.href = generateIcon(180);
+} catch(e) {}
+
+// ===================================================================
+// SERVICE WORKER REGISTRATION (for offline & installability)
+// ===================================================================
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
